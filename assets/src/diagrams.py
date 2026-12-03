@@ -110,7 +110,7 @@ CW = 204
 
 
 def scan_to_gate(t):
-    s = Svg(1200, 640, "From QR scan to controller output and offline free-pass during a sustained disconnect", t)
+    s = Svg(1200, 640, "From QR scan to controller output and the offline free-passage request", t)
     header(s, "From QR scan to controller output", "The partner platform authorizes individual member access. The device resolves the grant’s direction before requesting a pulse.")
     legend(s, 742, 50, [("amber", "platform", None), ("pi", "device agent", None), ("ok", "controller", None)])
     steps = [
@@ -133,7 +133,7 @@ def scan_to_gate(t):
         (40, 222, "pi_tint", "pi", "QR on screen", ["Connected"]),
         (222, 403, "pi_tint", "pi", "Brief drop", ["No notice yet"]),
         (403, 692, "amber_tint", "amber", "Connecting notice", ["Retries at 1 s intervals by default"]),
-        (692, 910, "ok_tint", "ok", "Offline free-pass", ["Staff see “offline mode”"]),
+        (692, 910, "ok_tint", "ok", "Free passage requested", ["Staff see “offline mode”"]),
         (910, 1160, "pi_tint", "pi", "Offline request cleared", ["Other free-mode requests can remain"]),
     ]
     for x0, x1, fill, color, title, body in segs:
@@ -146,8 +146,8 @@ def scan_to_gate(t):
     s.text(40, 470, "How the agent handles each request", size=16, weight=650)
     notes = [
         ("amber", "Member access", ["Only online member approvals depend on the", "partner platform. Staff can request free", "mode locally."]),
-        ("pi", "Overlapping grants", ["A same-direction grant can extend an active", "pulse. The agent logs and ignores an", "opposing grant."]),
-        ("ok", "Offline free-pass", ["A sustained disconnect triggers free passage.", "A stable reconnection clears the offline", "request independently of staff or platform mode."]),
+        ("pi", "Overlapping grants", ["On GPIO, a same-direction grant can extend", "the active pulse. The agent logs and ignores", "an opposing grant."]),
+        ("ok", "Offline free-pass", ["After a sustained platform disconnect, the", "agent requests free passage. A stable", "reconnect clears only the offline request."]),
     ]
     for i, (accent, title, body) in enumerate(notes):
         x = 40 + i * 380
@@ -171,7 +171,7 @@ def architecture(t):
         "Runtime: connection, QR lifecycle, offline policy",
         "Kiosk display: local web UI in Chromium",
         "Output port: Field GPIO · serial implementation",
-        "Health, safe audit log, one-way reporter",
+        "Health, structured audit log, one-way reporter",
     ]
     for i, r in enumerate(rows):
         y = 220 + i * 44
@@ -216,10 +216,10 @@ def operations(t):
     legend(s, 860, 50, [("pi", "on the device", None), ("server", "operations", None)])
     steps = [
         ("pi", "Bench setup", ["Run the full command", "or stop at prepared", "or deferred."]),
-        ("pi", "Platform check", ["On a full run, check", "the device’s credential", "before registration."]),
+        ("pi", "Saved QR check", ["On a full run, check", "saved QR state", "before registration."]),
         ("server", "Registration", ["A pending registry entry", "does not arm device", "paging."]),
         ("pi", "Software handoff", ["READY or findings", "Then verify both", "directions on site."]),
-        ("server", "Device paging", ["Arm after activation", "and burn-in, using", "venue hours."]),
+        ("server", "Device paging", ["New critical alerts:", "active devices after burn-in,", "within venue hours."]),
     ]
     for i, (accent, title, body) in enumerate(steps):
         x = COLS[i]
@@ -227,7 +227,7 @@ def operations(t):
         if i < 4:
             s.path(f"M{x + CW + 5} 173 H{COLS[i + 1] - 7}")
 
-    s.text(40, 296, "Every release since late June 2026", size=16, weight=650)
+    s.text(40, 296, "Remote field updates since late June 2026", size=16, weight=650)
     rel = [
         ("server", "Exact tag", ["Transfer a verified bundle", "from the operator machine."]),
         ("pi", "Environment", ["Reuse a healthy match or", "prepare a hash-pinned", "candidate."]),
@@ -248,25 +248,25 @@ def operations(t):
 
 MONTHS = ["May 2026", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov"]
 RELEASES = [  # (month index + day fraction, version, major)
-    (0.18, "1.0", True), (0.21, "1.1", False), (1.40, "1.2", True), (1.80, "1.3", True), (1.87, "1.3.1", False),
-    (2.10, "1.4", True), (2.17, "1.4.1", False), (2.43, "1.5", True), (2.45, "1.5.1", False), (2.47, "1.5.2", False),
+    (0.18, "1.0", True), (0.21, "1.1", True), (1.40, "1.2", True), (1.80, "1.3", True), (1.87, "1.3.1", False),
+    (2.10, "1.4", True), (2.17, "1.4.1", True), (2.43, "1.5", True), (2.45, "1.5.1", False), (2.47, "1.5.2", False),
     (2.50, "1.5.3", False), (2.52, "1.5.4", False), (3.47, "1.6", True), (3.70, "1.7", True), (3.83, "1.8", True),
     (4.38, "1.8.1", False), (5.25, "1.9", True), (5.67, "1.10", True), (5.77, "1.10.1", False), (5.83, "1.11", True),
 ]
 CALLOUTS = [  # (x position in months, above the axis?, title, body, accent)
-    (0.18, True, "v1.0–1.1 · first stable releases", "landscape, then portrait kiosk", "pi"),
-    (1.40, False, "v1.2–1.3 · ready for the field", "health checks; bundle provisioning", "server"),
-    (2.10, True, "v1.4–1.5 · resilience, new hardware", "reconnects; single-pin turnstiles", "pi"),
-    (3.47, False, "v1.6–1.8 · card access, live screen", "entry and exit aware; relay profile", "pi"),
-    (4.60, True, "19 Sep · ten-hour connectivity loss", "Eight devices entered offline free-pass.", "red"),
-    (5.25, False, "v1.9–1.11 · a watched fleet", "alerting, one-command setup, staff panel", "server"),
+    (0.18, True, "v1.0 to 1.1 · first stable tags", "landscape, then portrait kiosk", "pi"),
+    (1.40, False, "v1.2 to 1.3 · field preparation", "health checks; bundle provisioning", "server"),
+    (2.10, True, "v1.4 to 1.5 · reconnects and GPIO", "reconnects; single-pin turnstiles", "pi"),
+    (3.47, False, "v1.6 to 1.8 · cards and live UI", "entry and exit aware; relay profile", "pi"),
+    (4.60, True, "19 Sep · ten-hour connectivity loss", "Eight devices requested free passage.", "red"),
+    (5.25, False, "v1.9 to 1.11 · fleet monitoring", "alerting, one-command setup, staff panel", "server"),
 ]
 
 
 def timeline(t):
-    s = Svg(1200, 372, "Releases from May to October 2026", t)
-    header(s, "Releases in the field", "Twenty stable releases from May to October 2026. I delivered field updates remotely.")
-    x0, x1, axis = 70, 1150, 214
+    s = Svg(1200, 372, "Twenty stable tags from May to October 2026", t)
+    header(s, "Release tags and field milestones", "Twenty stable tags from May to October 2026. Field updates have been remote since late June.")
+    x0, x1, axis = 70, 1150, 228
     step = (x1 - x0) / len(MONTHS)
 
     def X(m):
@@ -287,11 +287,17 @@ def timeline(t):
         s.add(f'<rect x="{x}" y="{y + 10}" width="4" height="36" rx="2" fill="{t[accent]}"/>')
         s.text(x + 16, y + 23, title, size=13.5, weight=650)
         s.text(x + 16, y + 43, body, size=12.5, color="muted")
-    for m, ver, major in RELEASES:
-        r = 6.5 if major else 4
-        s.add(f'<circle cx="{X(m):.1f}" cy="{axis}" r="{r}" fill="{t["pi"] if major else t["bg"]}" stroke="{t["pi"]}" stroke-width="2"/>')
+    markers = []
+    for m, _, major in RELEASES:
+        x, y = X(m), axis
+        radius = 6.5 if major else 4
+        while any(other_y == y and abs(other_x - x) < other_radius + radius + 3
+                  for other_x, other_y, other_radius in markers):
+            y -= 16
+        markers.append((x, y, radius))
+        s.add(f'<circle cx="{x:.1f}" cy="{y}" r="{radius}" fill="{t["pi"] if major else t["bg"]}" stroke="{t["pi"]}" stroke-width="2"/>')
 
-    s.text(x0, 350, "Filled dots mark feature releases. Open dots mark fixes.", size=12.5, color="muted")
+    s.text(x0, 350, "Filled dots mark feature tags. Open dots mark fixes. Nearby tags stack.", size=12.5, color="muted")
     return s
 
 def main():

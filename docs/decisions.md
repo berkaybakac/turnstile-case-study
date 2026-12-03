@@ -2,7 +2,7 @@
 
 [← Back to the overview](../README.md)
 
-The production source is private. This repository holds the case study, its diagrams and aggregate charts. It contains no production code, customer or venue names, or partner data.
+I built and run QR access software for a Raspberry Pi fleet in production since June 2026. These decisions cover member access, staff control and remote operations.
 
 ## Scope
 
@@ -27,13 +27,11 @@ A keepalive ping with a short pong timeout closes a socket that still looks open
 
 ## Availability
 
-**Free passage during a sustained disconnect.**
-The June field build switched to free passage after a sustained disconnect. In October I kept the member-facing message and added an “offline mode” label so staff could distinguish an outage from deliberate free passage. A stable reconnection clears the offline request. An independent staff or platform request can keep free mode active.
-
-During a long outage the gates stay in offline free-pass. The venue accepts unchecked access during that interval. The grace period is configurable.
+**Offline free-passage requests.**
+After a sustained platform disconnect, the agent requests free passage. The kiosk labels offline mode for staff. A stable reconnect clears the offline request. The grace period is configurable. Independent staff and platform requests can keep free mode active. The venue accepts unchecked access during the interruption.
 
 **Handling grants during an active pulse.**
-The output pulse runs off the event loop, so QR refresh and new messages continue while a relay is held. Queuing a grant could trigger a pulse after its approval was relevant. A same-direction grant can extend the active pulse. The agent logs and ignores an opposing grant.
+Entry and exit grant pulses run on worker threads. Mode changes call the controller synchronously. Queuing can trigger a late pulse, so a same-direction grant can extend the active GPIO pulse. The agent logs and ignores opposing grants.
 
 ## Hardware
 
@@ -47,7 +45,7 @@ A USB card reader's code is validated and sent to the platform on the current au
 
 ## Releases and the device
 
-**No repository credentials on field devices.**
+**Remote releases without repository credentials on the Pi.**
 Runtime credentials are provisioned separately from the release bundle. The operator machine transfers an exact-tag Git bundle over SSH. Deployment checks the tag’s commit and verifies the bundle locally, checks its SHA-256 and verifies the bundle again on the Pi, then compares the checked-out commit with the expected hash.
 - *Rejected:* pulling a branch on the device, which leaves a field device's version ambiguous and puts a long-lived secret on hardware in a public building.
 
@@ -58,24 +56,24 @@ Deploy reuses a healthy matching environment or prepares a hash-pinned candidate
 **A native user service, not a container.**
 The kiosk needs the graphical session, the browser and GPIO devices on the host. A systemd user service in the kiosk session with a locked Python environment is simpler and more predictable on a Raspberry Pi 3 than containerising around them.
 
-**Bounded privilege for deployment.**
-Routine deployment has two bounded passwordless root helpers. Each is root-owned and has an exact sudo rule.
+**Deployment privileges.**
+Routine deployment invokes two root-owned helpers through exact passwordless sudo rules.
 
 ## Display
 
 **A local web kiosk in Chromium.**
-The React kiosk streams state changes, polls during reconnection and clears stale member details after a grace period. The classic and portrait layouts poll for state. Motion on the portrait layout is opt-in.
-- *Cost:* a dependency on Chromium and on the desktop session being ready at boot, which the runtime retries around.
+The React kiosk streams state, polls on reconnect and clears the view after a detected outage. Classic and portrait layouts poll. Portrait motion is opt-in.
+- *Cost:* Chromium needs a ready desktop session. The runtime retries around that dependency.
 
 **Fitting kiosk animation to the Pi’s thermal budget.**
-On one Pi 3 B+, Chromium used 0.9–1.7 CPU cores with smooth animation timing and 0.15–0.35 with stepped timing. Only the smooth run crossed the soft-temperature limit during the ten-minute comparison.
+In an August 2026 comparison on one Pi 3 B+, Chromium used 0.9 to 1.7 CPU cores with smooth timing and 0.15 to 0.35 with stepped timing. Only the smooth run crossed the soft-temperature limit during the ten-minute comparison.
 
 **Device-local styling on a shared release.**
-The gallery shows seven venue designs rendered with a demo QR and placeholder branding. A device-local stylesheet can change the appearance without modifying the shared release.
+The November 2026 gallery renders seven venue designs with a demo QR and placeholder branding. Device-local CSS changes the appearance on the shared release.
 - *Cost:* each design must be checked on its own screen size and orientation; a screenshot from the real device is the acceptance test, because it catches what browser emulation can miss.
 
 **Staff free mode with the customer's own PIN.**
-On touch screens, staff can open the turnstile for a set time. The first tap asks the venue to choose its own PIN; it is stored only as a salted hash on the device, checked on every staff action and locked after repeated failures. A reset by the operator clears it and reopens first setup. Staff free mode is tracked separately from platform and offline free mode, so ending one never overrides the other.
+On enabled touch screens, staff enroll a venue PIN. The device stores a salted hash, checks the PIN for changes and briefly locks the panel after repeated failures. Staff can request timed or open-ended free passage. Expiry clears only the staff request.
 
 ## Fleet operations
 
@@ -83,12 +81,12 @@ On touch screens, staff can open the turnstile for a set time. The first tap ask
 Each device pushes a heartbeat every minute and sends its audit log to the collector. Fleet telemetry requires no inbound monitoring port at the venue.
 
 **Deduplicating retried batches.**
-The collector remembers the last 2,048 record digests per device, so a retried batch can be acknowledged without counting its recent records twice.
+The collector keeps the last 2,048 record digests per device. A retry can duplicate rows if an interruption occurs between appending them and saving their digests.
 
 **Device paging and fleet-wide signals.**
-I arm device paging after activation and burn-in, using observed or known venue hours. Pending devices do not start those pages. Closing time alone does not clear a firing device alarm. QR and service rules require fresh heartbeats even while firing. If telemetry stops, either signal can end before recovery is confirmed.
+Venue hours and burn-in control when new critical device alerts can start. Pending devices stay unarmed. A firing alert can persist after closing. QR and service alerts require fresh heartbeats even while firing, so telemetry loss can end either signal.
 
-Fleet and collector alerts have separate rules. Four or more devices entering offline free-pass within ten minutes signal a shared interruption for investigation. The correlation rule filters stale offline events. Alternating boots under one device identity raise a separate informational alert.
+Fleet and collector alerts have separate rules. Offline free-pass request logs from four or more devices within ten minutes flag a shared interruption. The rule filters stale events. Alternating boots under one device identity trigger a separate alert.
 
-**Logs that carry metadata, not people.**
-Logs record event names, lengths, hashes, validity flags and connection and message identifiers, never raw QR text, credentials, names, photos or card codes. That makes fleet-wide analysis possible without storing names, QR text or card codes in clear; the hashes are short and one-way, and only metadata is kept.
+**Matching an approval to its output.**
+Match each approval to the first output decision on the same device and connection before the next approval. Extensions carry the active pulse’s sequence. Grant diagnostics hash the display name. Card diagnostics retain validity and length.
