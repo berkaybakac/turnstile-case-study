@@ -46,14 +46,13 @@ Venue hours and burn-in control when new critical device alerts can start on act
 
 | Field observation | Response |
 |---|---|
-| The September operations account records a ten-hour platform interruption affecting eight turnstiles at four venues on 19 September 2026 | The devices requested free passage. All eight reconnected within a minute of my DNS resolver change, without a deploy, restart or site visit. |
-| An interruption began at one venue on 30 September 2026 | Both devices requested free passage and reconnected automatically. HTTPS errors pointed to possible venue-network interference. |
-| After a sustained platform disconnect, the June build requested free passage. Staff saw the same screen used for deliberate free passage. | In October I kept the member message and added an offline label for staff. |
-| Alerting drill | On 8 October 2026, a controlled interruption of one device’s reporting triggered a Telegram alert within 18 minutes. |
-| On 23 October 2026, ten devices at six venues lost platform connections within 80 seconds | I prepared a timestamped report for partner investigation. The shared-interruption rule shipped on 24 October and filters stale offline events. |
+| A platform interruption took turnstiles at several venues offline at once | The devices followed the offline policy and reconnected within a minute of my DNS resolver change, without a deploy, restart or site visit. |
+| After a sustained disconnect, staff saw the same screen used for deliberate free passage | I kept the member message and added an offline label for staff. |
+| Alerting drill | A controlled interruption of one device’s reporting triggered a Telegram alert within 18 minutes. |
+| Several devices at different venues lost platform connections within seconds of each other | I prepared a timestamped report for the partner’s investigation and shipped a rule the next day that recognizes a shared interruption and filters stale offline events. |
 | A connection can stop carrying traffic while the socket still appears open | A keepalive timeout triggers reconnection. The logs classify common connection failures and preserve an unknown category for investigation. |
-| The platform can reject a credential after the handshake | If the platform rejects the credential before its first message in this run, the agent requests technician setup; later rejections follow the offline policy. A mismatched device identity always requests setup. |
-| The platform dispatches to the latest connection for a credential | The health report flags a superseded connection. I stage replacement cards separately from the serving gate’s live credential. |
+| The platform can reject a credential after the handshake | The agent tells a setup fault from a network fault: a setup fault asks for a technician, a network fault follows the offline policy. |
+| The platform dispatches to the latest connection for a credential | The health report flags a superseded connection, so a replacement never takes over a serving gate by accident. |
 | A response can be lost after the collector stores a batch | The collector keeps the last 2,048 record digests per device. A retry can duplicate rows if an interruption occurs between appending them and saving their digests. |
 | Kiosk animation | In a comparison documented on 21 August 2026 on one Pi 3 B+, Chromium used 0.9 to 1.7 CPU cores with smooth timing and 0.15 to 0.35 with stepped timing. Only the smooth run crossed the soft-temperature limit during the ten-minute comparison. |
 | The on-screen keyboard can cover a setup form’s buttons | Setup keeps its save and keyboard controls above the keyboard and retains entered values between sections. Browser tests cover the device screen sizes. |
